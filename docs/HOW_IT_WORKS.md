@@ -181,6 +181,7 @@ between launches, except the comparison switch. If no sound arrives for about si
 | `Sources/OpenSurround/Main.swift` | App start and command-line checks |
 | `Sources/OpenSurround/SelfTest.swift` | Offline sound checks |
 | `build.sh` | Builds, packages and signs the app |
+| `release.sh` | Makes the downloadable disk image for Apple silicon and Intel |
 
 ## How it was built
 
@@ -260,6 +261,9 @@ so it may ask for permission again after a rebuild.
 
 Run `./build.sh` to build the app here, or `./build.sh /some/folder` to build it elsewhere without replacing the copy you
 are using. Run `--selftest` after any change to the renderer.
+
+Run `./release.sh /some/folder` to make the disk image. It is not notarised, because that needs a paid Apple Developer
+account, so macOS asks people to approve the app the first time they open it.
 
 | To change | Look at |
 |---|---|

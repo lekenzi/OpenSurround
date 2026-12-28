@@ -32,17 +32,28 @@ headset your Mac can play sound through. These models have not been tested one b
 
 ## Install
 
-You need macOS 14.4 or later. There is no ready-made download yet, so you build the app with three commands. You need
-Apple's Command Line Tools (`xcode-select --install`), but not Xcode.
+**[Download OpenSurround for Mac](https://github.com/lekenzi/OpenSurround/releases/latest/download/OpenSurround.dmg)**
+(macOS 14.4 or later, Apple silicon and Intel)
+
+1. Open the downloaded file and drag **OpenSurround** into **Applications**.
+2. Open OpenSurround from Applications. macOS will block it the first time, because the app is not notarised by Apple.
+   Close the message.
+3. Go to **System Settings > Privacy & Security**, scroll down to the message about OpenSurround and click **Open Anyway**.
+   You only need to do this once per version. If you would rather not, you can build the app yourself, as described below.
+4. Click the speaker icon in the menu bar, turn on the switch and allow access when macOS asks.
+5. Click **Test all speakers** to hear the sound move around you.
+
+Tick **Open at login** to start the app with your Mac.
+
+### Build it yourself
+
+You need Apple's Command Line Tools (`xcode-select --install`), but not Xcode.
 
 ```bash
 git clone https://github.com/lekenzi/OpenSurround.git
 cd OpenSurround
 ./build.sh && open OpenSurround.app
 ```
-
-Click the speaker icon in the menu bar, turn on the switch and allow access when macOS asks. Then click **Test all
-speakers** to hear the sound move around you. Tick **Open at login** to start the app with your Mac.
 
 ## Set up true 7.1 surround for games on Mac
 
@@ -87,7 +98,7 @@ Yes, some. The total has not been measured yet.
 ### Why is there no sound?
 Allow OpenSurround in **System Settings > Privacy & Security**, under **Screen & System Audio Recording** for stereo mode
 or **Microphone** for True 7.1. macOS treats a virtual audio device as a microphone; the app does not listen to your real
-one. Then turn surround off and on. macOS may ask again after each rebuild.
+one. Then turn surround off and on. macOS may ask again after each update.
 
 ## How it works
 

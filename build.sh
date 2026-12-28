@@ -1,15 +1,21 @@
 #!/bin/bash
 # Builds OpenSurround.app here, or in the folder given as an argument.
-# Needs only the Xcode Command Line Tools.
+# Needs only the Xcode Command Line Tools. ARCHS="arm64 x86_64" builds for both kinds of Mac.
 set -euo pipefail
 cd "$(dirname "$0")"
 dest=${1:-$PWD}
 build="$dest/.build"
-swift build -c release --scratch-path "$build"
+bins=()
+for arch in ${ARCHS:-$(uname -m)}; do
+  args=(-c release --scratch-path "$build/$arch" --triple "$arch-apple-macosx14.4")
+  swift build "${args[@]}"
+  bins+=("$(swift build "${args[@]}" --show-bin-path)/OpenSurround")
+done
 app="$dest/OpenSurround.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS"
-cp "$build/release/OpenSurround" "$app/Contents/MacOS/"
+lipo -create "${bins[@]}" -output "$app/Contents/MacOS/OpenSurround"
+strip -S -x "$app/Contents/MacOS/OpenSurround"
 cat > "$app/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -18,7 +24,7 @@ cat > "$app/Contents/Info.plist" <<'P'
 <key>CFBundleName</key><string>OpenSurround</string>
 <key>CFBundleExecutable</key><string>OpenSurround</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>LSMinimumSystemVersion</key><string>14.4</string>
 <key>LSUIElement</key><true/>
