@@ -6,6 +6,16 @@ import SurroundDSP
 
 enum Mode: String { case stereo, true71 }
 
+/// Fast-changing meter levels. Kept apart from Model so that only the speaker circles redraw with them.
+final class Meters: ObservableObject {
+    @Published fileprivate(set) var levels = [Float](repeating: 0, count: 8)
+}
+
+/// All the menu bar icon depends on. Redrawing that icon is expensive, so it must not observe Model.
+final class IconState: ObservableObject {
+    @Published fileprivate(set) var running = false
+}
+
 final class Model: ObservableObject {
     static let shared = Model()
     private let d = UserDefaults.standard
@@ -14,14 +24,17 @@ final class Model: ObservableObject {
     private var dsp: DSP? { session?.dsp }
     private var timer: Timer?
     private var generation = 0
-    private var silentTicks = 0
+    private var lastSound = Date()
+    let meters = Meters()
+    let icon = IconState()
+    /// Meters only run while the menu is on screen.
+    var menuVisible = false { didSet { if menuVisible != oldValue, running { startTimer() } } }
     private var restartPending = false
 
-    @Published private(set) var running = false
+    @Published private(set) var running = false { didSet { if icon.running != running { icon.running = running } } }
     @Published private(set) var busy = false
     @Published private(set) var status = "Off"
     @Published private(set) var problem: String?
-    @Published private(set) var levels = [Float](repeating: 0, count: 10)
     @Published private(set) var outputs: [AudioDevice] = []
     @Published private(set) var loopback: AudioDevice?
     @Published private(set) var testing: Int?
@@ -178,7 +191,7 @@ final class Model: ObservableObject {
                         self.d.set(current.uid, forKey: "restoreOutput")
                         if !HAL.setDefaultOutput(lb.id) { self.problem = "Set the Mac's sound output to \(lb.name) yourself." }
                     }
-                    self.session = s; self.running = true; self.silentTicks = 0
+                    self.session = s; self.running = true; self.lastSound = Date()
                     self.status = "On: \(out.name)"
                     self.startTimer()
                 }
@@ -191,7 +204,7 @@ final class Model: ObservableObject {
         timer?.invalidate(); timer = nil
         if let s = session { session = nil; work.async { s.stop() } }
         running = false; busy = false; testing = nil; status = "Off"
-        levels = [Float](repeating: 0, count: 10)
+        meters.levels = [Float](repeating: 0, count: 8)
         restoreSystemOutput()
     }
 
@@ -213,19 +226,33 @@ final class Model: ObservableObject {
         }
     }
 
+    /// 20 updates a second for the meters; once a second, just to notice missing sound, when nobody is looking.
     private func startTimer() {
-        let t = Timer(timeInterval: 1.0 / 20, repeats: true) { [weak self] _ in self?.tick() }
+        timer?.invalidate()
+        let interval = menuVisible ? 1.0 / 20 : 1
+        let t = Timer(timeInterval: interval, repeats: true) { [weak self] _ in self?.tick() }
+        t.tolerance = interval / 5
         RunLoop.main.add(t, forMode: .common)
         timer = t
     }
 
     private func tick() {
         guard let dsp else { return }
-        levels = (0..<10).map { max(rs_take_peak(dsp.ptr, Int32($0)), levels[$0] * 0.8) }
-        silentTicks = rs_take_source_peak(dsp.ptr) > 0 ? 0 : silentTicks + 1
+        if menuVisible {
+            let next = (0..<8).map { c -> Float in
+                let v = max(rs_take_peak(dsp.ptr, Int32(c)), meters.levels[c] * 0.8)
+                return v < 0.001 ? 0 : v
+            }
+            if next != meters.levels { meters.levels = next }
+        }
         let hint = mode == .stereo
             ? "No sound is arriving. If something is playing, allow OpenSurround under System Settings > Privacy & Security > Screen & System Audio Recording, then turn it off and on."
             : "No sound is arriving. Check that your game or player is using \(loopback?.name ?? "the virtual device")."
-        if silentTicks == 120 { problem = hint } else if silentTicks == 0, problem == hint { problem = nil }
+        if rs_take_source_peak(dsp.ptr) > 0 {
+            lastSound = Date()
+            if problem == hint { problem = nil }
+        } else if problem == nil, Date().timeIntervalSince(lastSound) > 6 {
+            problem = hint
+        }
     }
 }

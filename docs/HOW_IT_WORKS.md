@@ -170,6 +170,16 @@ The interface is SwiftUI. [`Model.swift`](../Sources/OpenSurround/Model.swift) h
 audio, and [`ContentView.swift`](../Sources/OpenSurround/ContentView.swift) draws the menu window. Settings are saved
 between launches, except the comparison switch. If no sound arrives for about six seconds, the app suggests what to check.
 
+**Keeping processor use low.** The meters change 20 times a second, so they live in their own object, `Meters`, and only the
+glow behind each speaker redraws with them. The menu bar icon observes only `IconState`. In version 0.1.0 the icon was
+redrawn with every meter update, which used most of a processor core. While the menu is closed, the meters pause and the app
+only checks once a second that sound is arriving.
+
+| Whole app, surround on, muted test signal | 0.1.0 | 0.1.1 |
+|---|---|---|
+| Menu closed | 93.4% of one core | 1.9% |
+| Menu open | 82.7% | 5.4% |
+
 | File | Job |
 |---|---|
 | `Sources/SurroundDSP/SurroundDSP.c` | Upmix, spatial mixer, subwoofer, limiter, audio callback |

@@ -24,8 +24,8 @@ cat > "$app/Contents/Info.plist" <<'P'
 <key>CFBundleName</key><string>OpenSurround</string>
 <key>CFBundleExecutable</key><string>OpenSurround</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.0</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>0.1.1</string>
+<key>CFBundleVersion</key><string>2</string>
 <key>LSMinimumSystemVersion</key><string>14.4</string>
 <key>LSUIElement</key><true/>
 <key>NSAudioCaptureUsageDescription</key><string>OpenSurround captures the sound your apps play so it can turn it into surround sound for your headphones. Nothing is recorded or sent anywhere.</string>

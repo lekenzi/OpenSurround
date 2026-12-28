@@ -69,6 +69,7 @@ struct ContentView: View {
         .padding(16)
         .frame(width: 360)
         .onAppear { model.refreshLogin() }
+        .background(VisibilityProbe { model.menuVisible = $0 })
     }
 
     private func row(_ name: String, _ v: Binding<Double>, _ range: ClosedRange<Double>, _ text: (Double) -> String) -> some View {
@@ -107,18 +108,53 @@ struct SpeakerMap: View {
     }
 
     private func speaker(_ ch: Int, _ label: String, _ name: String) -> some View {
-        let level = model.levels[ch]
-        // -50 dB to 0 dB
-        let on = Double(max(0, min(1, (20 * log10(max(level, 1e-6)) + 50) / 50)))
-        return Button { model.test(ch) } label: {
+        Button { model.test(ch) } label: {
             Text(label).font(.caption.bold())
                 .frame(width: 38, height: 38)
                 .background(Circle().fill(Color(nsColor: .controlBackgroundColor)))
-                .background(Circle().fill(Color.accentColor.opacity(on * 0.6)).scaleEffect(1 + on * 0.35))
+                .background(LevelGlow(meters: model.meters, channel: ch))
                 .overlay(Circle().stroke(model.testing == ch ? Color.accentColor : Color.secondary.opacity(0.5),
                                          lineWidth: model.testing == ch ? 3 : 1))
         }
         .buttonStyle(.plain).disabled(!model.running)
         .help("\(name): click to test").accessibilityLabel("Test \(name)")
     }
+}
+
+/// The glow behind one speaker: the only part of the window that redraws with the meters.
+struct LevelGlow: View {
+    @ObservedObject var meters: Meters
+    let channel: Int
+    var body: some View {
+        // -50 dB to 0 dB
+        let on = Double(max(0, min(1, (20 * log10(max(meters.levels[channel], 1e-6)) + 50) / 50)))
+        Circle().fill(Color.accentColor.opacity(on * 0.6)).scaleEffect(1 + on * 0.35)
+    }
+}
+
+/// Reports when the window it sits in is really on screen.
+struct VisibilityProbe: NSViewRepresentable {
+    let changed: (Bool) -> Void
+
+    final class Probe: NSView {
+        var changed: (Bool) -> Void = { _ in }
+        private var token: NSObjectProtocol?
+        override func viewDidMoveToWindow() {
+            if let token { NotificationCenter.default.removeObserver(token) }
+            token = window.map { w in
+                NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: w, queue: .main) {
+                    [weak self] _ in self?.report()
+                }
+            }
+            report()
+        }
+        private func report() {
+            let visible = window?.occlusionState.contains(.visible) ?? false
+            DispatchQueue.main.async { self.changed(visible) }
+        }
+        deinit { if let token { NotificationCenter.default.removeObserver(token) } }
+    }
+
+    func makeNSView(context: Context) -> Probe { let v = Probe(); v.changed = changed; return v }
+    func updateNSView(_ v: Probe, context: Context) { v.changed = changed }
 }

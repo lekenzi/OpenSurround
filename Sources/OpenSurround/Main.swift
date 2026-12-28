@@ -8,10 +8,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 struct OpenSurroundApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
-    @ObservedObject var model = Model.shared
+    // Observe only the icon's state here: anything else would redraw the menu bar icon on every change.
+    @ObservedObject var icon = Model.shared.icon
     var body: some Scene {
-        MenuBarExtra("OpenSurround", systemImage: model.running ? "hifispeaker.2.fill" : "hifispeaker.2") {
-            ContentView(model: model)
+        MenuBarExtra("OpenSurround", systemImage: icon.running ? "hifispeaker.2.fill" : "hifispeaker.2") {
+            ContentView(model: Model.shared)
         }.menuBarExtraStyle(.window)
     }
 }
