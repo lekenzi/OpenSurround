@@ -1,8 +1,9 @@
-# OpenSurround: 7.1 surround sound for Mac headphones
+# OpenSurround: 7.1 surround sound for Razer headsets on Mac
 
-**OpenSurround is a free, open-source macOS app that adds virtual 7.1 surround sound to any headphones.** It is an
-alternative to Razer 7.1 Surround Sound, which does not support Mac. Use it for games, films and music, with a wired,
-USB or Bluetooth headset.
+**OpenSurround is a free, open-source macOS app that brings virtual 7.1 surround sound to Razer headsets on Mac.** Razer
+officially offers 7.1 surround for many of its headsets, but its software is for Windows only. OpenSurround is an
+unofficial alternative for Mac owners. It uses no Razer code or activation code, and it isn't locked to Razer, so other
+headphones can use it too.
 
 <img src="docs/screenshot.png" width="360" alt="OpenSurround, a virtual 7.1 surround sound app for macOS, showing a map of eight virtual speakers around a pair of headphones">
 
@@ -15,6 +16,19 @@ USB or Bluetooth headset.
 - **Adjustable** speaker angles, bass, centre, room effect and volume
 - **One-click comparison** with plain stereo
 - **Private:** nothing is recorded, and the app does not use the network
+
+## Razer headsets
+
+[Razer lists these headsets](https://www.razer.com/7.1-surround-sound) for its own 7.1 Surround Sound software on Windows
+10 and 11:
+
+- Razer BlackShark V2 X, BlackShark V2 X USB and BlackShark V3 X HyperSpeed
+- Razer Kraken V3 X, Kraken V4 X, Kraken Kitty V2 and Kraken Kitty V2 BT
+- Razer Barracuda X and Barracuda X Chroma
+
+That is Razer's support for its own Windows software, not for OpenSurround. OpenSurround is designed to work with any
+headset your Mac can play sound through. These models have not been tested one by one, so please
+[report how yours works](https://github.com/lekenzi/OpenSurround/issues).
 
 ## Install
 
@@ -46,12 +60,15 @@ If the side and back circles light up, the game is sending surround. If sounds b
 ## Questions
 
 ### Does Razer 7.1 Surround Sound work on Mac?
-No. [Razer's support page](https://mysupport.razer.com/app/answers/detail/a_id/3770) lists Windows 10 64-bit as a
-requirement. OpenSurround is an independent alternative for macOS.
+No. [Razer's page](https://www.razer.com/7.1-surround-sound) lists it as compatible with Windows 10 and 11.
+OpenSurround is an independent alternative for macOS.
+
+### Do I need a Razer activation code?
+No. Razer's Windows software needs one, but OpenSurround is separate and free.
 
 ### Do I need a Razer headset?
-No. OpenSurround works with the headphones your Mac plays through, whatever the brand. It has been tested with wired
-headphones so far.
+No. It was made with Razer owners in mind, but it is designed for any headphones your Mac plays through. It has been
+tested with wired headphones so far.
 
 ### Can stereo headphones play 7.1 surround sound?
 They can play *virtual* surround. OpenSurround filters each channel so that it seems to come from its own direction, then
